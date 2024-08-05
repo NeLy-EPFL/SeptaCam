@@ -19,6 +19,9 @@
 
 // C++ Imports
 #include <opencv2/opencv.hpp>
+#include <opencv2/core.hpp>
+#include <opencv2/videoio.hpp>
+
 #include <mutex>
 #include <iostream>
 #include <ctime>
@@ -73,6 +76,7 @@ private:
     bool motion_act;
     FILE *data_file;
     string path;
+    cv::VideoWriter writer;
 
     int *frame_number_log = NULL;
     int *timestamp_log = NULL;
@@ -107,6 +111,21 @@ public:
             capture_flag = false;
             annotation_color = 0;
         }
+
+        writer.open(
+            path + "/camera_" + to_string(camera_number) + ".avi",
+            cv::VideoWriter::fourcc('a', 'v', 'c', '1'),
+            fps,
+            cv::Size(curr_width, curr_height),
+            true
+        );
+    }
+
+    // Destructor
+    ~CustomImageEventHandler()
+    {
+        // release the video writer
+        writer.release();
     }
 
     float getIntervalAcc()
@@ -211,13 +230,15 @@ public:
                 stringstream sstream_imgJ;
                 string imgFilenameJ;
 
-                sstream_imgJ << path << "/camera_" << camera_number
-                             << "_img_" << frame_count << ".jpg";
+                // sstream_imgJ << path << "/camera_" << camera_number
+                //              << "_img_" << frame_count << ".jpg";
 
-                sstream_imgJ >> imgFilenameJ;
+                // sstream_imgJ >> imgFilenameJ;
 
                 const cv::Mat M(img_height, img_width, CV_8U, data);
-                cv::imwrite(imgFilenameJ.c_str(), M);
+                // cv::imwrite(imgFilenameJ.c_str(), M);
+
+                writer.write(M);
 
                 // stringstream sstream;
                 // string temp_filename;

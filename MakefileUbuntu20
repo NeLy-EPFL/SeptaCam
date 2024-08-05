@@ -14,7 +14,7 @@ ifeq ($(wildcard ${OPT_INC}),)
 endif
 
 UNAME          = $(shell uname)
-PYLON_ROOT    ?= /opt/pylon5
+PYLON_ROOT    ?= /opt/pylon
 OPTIONS        =  -w -Wall -Wno-long-long -pedantic 
 #-Wl,-rpath-link=../../lib
        
@@ -25,7 +25,7 @@ INC_BASLER    := $(shell $(PYLON_ROOT)/bin/pylon-config --cflags)
 
 LIBS           = -lpthread -lGLU -lGL -lpthread 
 LIBS_GUI       = -ltcl8.6 -ltk8.6
-LIBS_CV        = -lopencv_core -lopencv_highgui -lopencv_imgproc -lopencv_imgcodecs #-lopencv_world 
+LIBS_CV        = -lopencv_core -lopencv_highgui -lopencv_imgproc -lopencv_imgcodecs -lopencv_videoio -lopencv_video #-lopencv_world 
 
 #-lopencv_ml -lopencv_objdetect -lopencv_viz -lopencv_dnn          \
 #			     -lopencv_videostab -lopencv_photo -lopencv_superres -lopencv_shape\
