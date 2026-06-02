@@ -336,7 +336,7 @@ frame_grabber::frame_grabber()
 
 			CIntegerPtr _maxTransferSize(cameras[i].GetStreamGrabberNodeMap().GetNode("MaxTransferSize"));
 			CIntegerPtr _transferPriority(cameras[i].GetStreamGrabberNodeMap().GetNode("TransferLoopThreadPriority")); 
-			_transferPriority->SetValue(TRANSFER_PRIORITY); 
+			_transferPriority->SetValue(std::min((int64_t)TRANSFER_PRIORITY, _transferPriority->GetMax())); 
 			_maxTransferSize->SetValue(_maxTransferSize->GetMax());
 		}
 

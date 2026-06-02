@@ -1,7 +1,7 @@
 // Pylon Imports
 #include <pylon/PylonIncludes.h>
-#include <pylon/usb/BaslerUsbInstantCamera.h>
-#include <pylon/usb/BaslerUsbInstantCameraArray.h>
+#include <pylon/BaslerUniversalInstantCamera.h>
+#include <pylon/BaslerUniversalInstantCameraArray.h>
 
 /* ----- TEST ---- */
 
@@ -35,10 +35,10 @@
 
 using namespace std;
 using namespace Pylon;
-using namespace Basler_UsbCameraParams;
+using namespace Basler_UniversalCameraParams;
 using namespace GenApi;
 
-static CBaslerUsbInstantCameraArray cameras;
+static CBaslerUniversalInstantCameraArray cameras;
 
 // State Variables for Camera Operation
 
@@ -202,9 +202,9 @@ public:
 
             recorded_frames += 1;
 
-            unsigned int ticks = ((CBaslerUsbGrabResultPtr)ptr_grab_result)->
+            unsigned int ticks = ((CBaslerUniversalGrabResultPtr)ptr_grab_result)->
                                     ChunkTimestamp.GetValue();
-            int frame_count = ((CBaslerUsbGrabResultPtr)ptr_grab_result)->GetBlockID();
+            int frame_count = ((CBaslerUniversalGrabResultPtr)ptr_grab_result)->GetBlockID();
 
             if (direct_save)
             {
@@ -412,7 +412,7 @@ int cameras_connect()
             CIntegerPtr _transferPriority(cameras[i].GetStreamGrabberNodeMap()
                                                     .GetNode("TransferLoopThreadPriority"));
             _maxTransferSize->SetValue(_maxTransferSize->GetMax());
-            _transferPriority->SetValue(TRANSFER_PRIORITY);
+            _transferPriority->SetValue(std::min((int64_t)TRANSFER_PRIORITY, _transferPriority->GetMax()));
         }
     }
     catch (const GenericException &e)
@@ -436,6 +436,13 @@ int cameras_connect()
     for (int i = 0; i < num_devices; i++)
     {
         string guid = string(cameras[i].GetDeviceInfo().GetSerialNumber().c_str());
+        cout << "Camera " << i << " serial: " << guid
+             << (defaultROI.isMember(guid) ? "" : "  <-- NOT IN defaultROI.json!") << endl;
+        if (!defaultROI.isMember(guid)) {
+            cerr << "WARNING: Serial " << guid << " not found in defaultROI.json. "
+                 << "Add it to Config/defaultROI.json before recording." << endl;
+            continue;
+        }
         cameras_setROI(defaultROI[guid.c_str()]["Width"].asInt(),
                        defaultROI[guid.c_str()]["Height"].asInt(),
                        defaultROI[guid.c_str()]["OffX"].asInt(),
@@ -930,22 +937,26 @@ void cameras_setROI(unsigned int newWidth, unsigned int newHeight,
             CIntegerPtr _width(nodemap.GetNode("Width"));
             CIntegerPtr _height(nodemap.GetNode("Height"));
 
-            //offX[i] = Adjust(newOffsetX, _offsetX->GetMin(),
-            //                  _offsetX->GetMax(), _offsetX->GetInc());
-            _offsetX->SetValue(offX[i]);
+            // Reset offsets to 0 first so that width/height can be set freely
+            // (OffsetX + Width must not exceed MaxWidth)
+            _offsetX->SetValue(0);
+            _offsetY->SetValue(0);
 
-            //offY[i] = Adjust(newOffsetY, _offsetY->GetMin(),
-            //                  _offsetY->GetMax(), _offsetY->GetInc());
-            _offsetY->SetValue(offY[i]);
+            _width->SetValue(newWidth);
+            _height->SetValue(newHeight);
 
-            //width[i] = Adjust(newWidth, _width->GetMin(),
-            //                  _width->GetMax(), _width->GetInc());
-            _width->SetValue(width[i]);
+            _offsetX->SetValue(newOffsetX);
+            _offsetY->SetValue(newOffsetY);
 
-            //height[i] = Adjust(newHeight, _height->GetMin(),
-            //                  _height->GetMax(), _height->GetInc());
-            _height->SetValue(height[i]);
-            //cout<<offX[i]<<" "<<offY[i]<<" "<<width[i]<<" "<<height[i]<<endl;
+            // Update global state so the rest of the code uses correct dimensions
+            width[i]  = newWidth;
+            height[i] = newHeight;
+            offX[i]   = newOffsetX;
+            offY[i]   = newOffsetY;
+
+            cout << "Camera " << i << " ROI set to "
+                 << newWidth << "x" << newHeight
+                 << " @ (" << newOffsetX << "," << newOffsetY << ")" << endl;
         }
     }
     catch (const GenericException &e)
