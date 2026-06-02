@@ -530,9 +530,11 @@ void cameras_stop()
     cout << "Cameras Stopped" << endl;
 }
 
-void cameras_grab_for_preview(int liveStream[], int enCam[], int streamCam)
+void cameras_grab_for_preview(int liveStream[], int enCam[], int streamCam, int alignement_overlay)
 {
+
     captStreamCam = streamCam;
+    int overlayTargetCamIndex = 3;
     for (int i = 0; i < 7; i++)
     {
         saveDataFromCam[i] = enCam[i];
@@ -549,7 +551,19 @@ void cameras_grab_for_preview(int liveStream[], int enCam[], int streamCam)
             void *data = ptr_grab_result->GetBuffer();
 
             memcpy(display_data[i], data, height[i] * width[i]);
-            const cv::Mat M(height[i], width[i], CV_8U, display_data[i]);
+            cv::Mat M(height[i], width[i], CV_8U, display_data[i]);
+
+            //plot overlay image if this is the target camera and overlay is enabled
+            if (i == overlayTargetCamIndex && alignement_overlay)
+            {
+		cv::Mat base_img = cv::imread("/home/dalco/Downloads/camera_mean_image.jpg", CV_8U);
+                //cv::addWeighted(M, 0.5, base_img, 0.5, 0, M);
+		cv::Mat overlayImage(M.size(), CV_8UC3, cv::Scalar(0, 0, 0));
+		std::vector<cv::Mat> channels = {cv::Mat::zeros(M.size(), CV_8UC1), base_img, M};
+		cv::merge(channels, overlayImage);
+		M = overlayImage;
+            }
+
 
             ostringstream int_string;
             int_string << "Camera_" << i;

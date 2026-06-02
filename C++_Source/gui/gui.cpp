@@ -1,5 +1,13 @@
 #include "gui.h"
 
+//varaibles for circle drawing
+bool circleEnabled = false;
+int targetCanIndex = 3;
+int circleX = 100;
+int circleY = 100;
+int circleRadius = 50;
+
+
 /** GUI helper function for displaying messages 
  *  @param msg The message we wish to display in the popup window
  */
@@ -291,9 +299,27 @@ void gui::get_single_ROI()
     ".entry_Yoff"   << deletetext(0,Tk::end);
     ".entry_Yoff"   << insert(0, std::to_string(res[3])); 
 
-    return; 
+    return;
 }
- 
+
+// draw circle
+void gui::toggle_circle_overlay()
+{
+    circleEnabled = !circleEnabled;
+    if (circleEnabled)
+    {
+        targetCamIndex = 3;
+        circleX = 100;
+        circlY = 100;
+        circleRadius = 50;
+        std::cout << "Circle overlay enabled on camera " << targetCamIndex << std::endl;
+    }
+    else
+    {
+        std:cout << "Circle overlay disabled" << std::endl;
+    }
+ }
+
 
 gui::gui()
 {
@@ -407,6 +433,12 @@ gui::gui()
     grid(configure,".label_seperate_images") -in(".capture") -column(0) -row(7);
     checkbutton(".check_seperate_images") -variable(this->seperate_images);
     grid(configure,".check_seperate_images") -in(".capture") -column(1) -row(7);
+
+    // circle drawing button
+    label(".label_circle_overlay") -text("Enable Circle Overlay");
+    grid(configure, ".label_circle_overlay") -in(".capture") -column(0) -row(8);
+    button(".button_toggle_circle") -text("Togle Circle") -command(this->toggle_circle_overlay);
+    grid(configure, "button_toggle_circle"), -in(".capture") -column(1) -row(8);
 
     pack(".capture");
 

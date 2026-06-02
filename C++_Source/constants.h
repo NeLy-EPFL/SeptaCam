@@ -9,14 +9,14 @@
 
 #define OTF_QUEUE_SIZE 	   1024
 
-#define INSTALL_DIR     "/NIR_Imaging/"     // The installation directory in the runtime environment 
-#define OUTPUT_DIR	    "/data/" 		    // The output directory in the runtime environment
-#define WINDOWS_SHARE   NULL           // If the network connection is not fast enough for the camera set up and the two photon images to save in the same location this folder is user to create the same folder structure to save the two photon output in the same location. Ignored when NULL.
+#define INSTALL_DIR     "/home/nely/SeptaCam/"     // The installation directory in the runtime environment
+#define OUTPUT_DIR	    "/home/nely/data/" 	    // The output directory in the runtime environment
+#define WINDOWS_SHARE   "/mnt/windows_share/"           // If the network connection is not fast enough for the camera set up and the two photon images to save in the same location this folder is user to create the same folder structure to save the two photon output in the same location. Ignored when NULL.
 
 
-#define SEQ_FILE        "/NIR_Imaging/Code_Python/stimulation/seqFile.txt"      // The directory for the stimulation sequence file
+#define SEQ_FILE        "/home/nely/SeptaCam/Code_Python/stimulation/seqFile.txt"      // The directory for the stimulation sequence file
 
-#define VID_BATCH_FILE  "/NIR_Imaging/Code_Python/getVideos/videosBatch.txt"      // The directory for the videos batch file
+#define VID_BATCH_FILE  "/home/nely/SeptaCam/Code_Python/getVideos/videosBatch.txt"      // The directory for the videos batch file
 
-#define MAKE_VIDEOS_FILE        "/NIR_Imaging/Code_Python/getVideos/makeVideos.py"      // The directory for the python program used to make videos
+#define MAKE_VIDEOS_FILE        "/home/nely/SeptaCam/Code_Python/getVideos/makeVideos.py"      // The directory for the python program used to make videos
 

@@ -29,7 +29,7 @@ void cameras_setFPS(float fps, bool for_trigger);
 void cameras_start(int numFrames = 0);
 void cameras_stop();
 
-void cameras_grab_for_preview(int liveStream[], int enCam[], int streamCam);
+void cameras_grab_for_preview(int liveStream[], int enCam[], int streamCam, int overlay_image);
 recstat_t start_cameras_grab(std::string path, int obs_frames, int rec_frames, bool motion_act,
                              bool direct_save, bool trigger, bool strobe, int liveStream[],
                              int enCam[], int streamCam);

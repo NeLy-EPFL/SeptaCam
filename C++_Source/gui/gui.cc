@@ -23,10 +23,11 @@ static int strobe = false;
 static int seperate_images = true;
 static int motion_activation = false;
 static int thImage = true;
-static int opFlow = true;
+static int opFlow = false;
 static int behCams = true;
 static int stimulus = false;
 static int make_mp4_in_background = false;
+static int enable_overlay = false; //For some reason those can not be bools Tk related ?
 static int mostRecent = true;
 static int selectExp = false;
 std::string trialStr = "001";
@@ -35,11 +36,16 @@ int saveCams[7] = {false, false, false, false, false, false, false};
 int liveStream[7] = {false, false, false, false, false, false, false};
 int captStream[7] = {false, false, false, false, false, false, false};
 int videofrom[8] = {false, false, false, false, false, false, false, true};
-int streamCam = 6;
+int streamCam = 5;
 std::string imgDirectory;
 std::string baseDir;
 std::ostringstream sequence, stimTime;
 recstat_t recording_status;
+
+// set default fps, experimenter and genotype to show at start
+std::string fpsStr = "100";
+std::string experimenterStr = "MA";
+std::string genotypeStr = "T-48_Ablation";
 
 
 static unsigned int numCameras;
@@ -58,7 +64,7 @@ void updateFrameView()
     {
         // cameras_grab("Not Applicable", 0, 0, false, false, false, false,
         //              liveStream, saveCams, streamCam);
-        cameras_grab_for_preview(liveStream, saveCams, streamCam);
+        cameras_grab_for_preview(liveStream, saveCams, streamCam, enable_overlay);
     }
     after(50, updateFrameView);
     return;
@@ -1138,6 +1144,15 @@ void setup()
                                                  - command(toggle_make_mp4_chunks);
     grid(configure, ".check_make_mp4_in_background") - in(".capture") - column(1) - row(8);
 
+
+    // Enable circle
+    label(".label_alignement_overlay") - text("\tAlignement overlay");
+    grid(configure, ".label_alignement_overlay") - in(".capture") - column(0) - row(9);
+    checkbutton(".check_alignement_overlay") - variable(enable_overlay);
+    grid(configure, ".check_alignement_overlay") - in(".capture") - column(1) - row(9);
+
+
+
     label(".label_empty3") - text("        ");
     grid(configure, ".label_empty3") - in(".capture") - column(2) - row(1);
 
@@ -1192,7 +1207,7 @@ void setup()
 
     label(".label_FPS") - text("Frames per Second");
     grid(configure, ".label_FPS") - in(".experiment") - column(0) - row(3);
-    entry(".entry_FPS") - width(8);
+    entry(".entry_FPS") - width(8) - textvariable(fpsStr);
     grid(configure, ".entry_FPS") - in(".experiment") - column(1) - row(3);
 
     label(".label_chunk_length") - text("Video Chunk Length");
@@ -1212,12 +1227,12 @@ void setup()
 
     label(".label_experimenter") - text("Experimenter");
     grid(configure, ".label_experimenter") - in(".folderdata") - column(0) - row(0);
-    entry(".entry_experimenter") - width(8);
+    entry(".entry_experimenter") - width(8) - textvariable(experimenterStr);
     grid(configure, ".entry_experimenter") - in(".folderdata") - column(1) - row(0);
 
     label(".label_genotype") - text("Genotype");
     grid(configure, ".label_genotype") - in(".folderdata") - column(2) - row(0);
-    entry(".entry_genotype") - width(26);
+    entry(".entry_genotype") - width(26)  - textvariable(genotypeStr);
     grid(configure, ".entry_genotype") - in(".folderdata") - columnspan(3) - column(3) - row(0);
 
     label(".label_fly") - text("Fly #");
